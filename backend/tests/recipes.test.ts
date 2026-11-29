@@ -300,7 +300,7 @@ describe('DELETE /api/recipes/:id', () => {
         expect(await prisma.ingredient.count()).toBe(0);
     });
 
-    it('returns 403 to user who didnt create recipe', async () => {
+    it('returns 403 when another user tries to delete', async () => {
         const token = await loginAndGetAccessToken();
         const token2 = await loginAsOtherUser();
 
