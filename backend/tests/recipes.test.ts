@@ -299,4 +299,15 @@ describe('DELETE /api/recipes', () => {
         expect((await getRecipe(createdRecipe.body.id)).status).toBe(404);
         expect(await prisma.ingredient.count()).toBe(0);
     });
+
+    it('returns 403 to user who didnt create recipe', async () => {
+        const token = await loginAndGetAccessToken();
+        const token2 = await loginAsOtherUser();
+
+        const createdRecipe = await createRecipe(token, { title: 'Recipe 1' });
+
+        const res = await deleteRecipe(token2, createdRecipe.body.id);
+
+        expect(res.status).toBe(403);
+    });
 });
