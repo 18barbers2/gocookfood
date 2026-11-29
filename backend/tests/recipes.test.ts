@@ -322,8 +322,20 @@ describe('DELETE /api/recipes', () => {
     it('returns 404 if missing id', async () => {
         const token = await loginAndGetAccessToken();
         await createRecipe(token);
-        const res = await request(app).delete(`/api/recipes/`);
+        const res = await request(app)
+            .delete(`/api/recipes/`)
+            .set('Authorization', `Bearer ${token}`);
 
         expect(res.status).toBe(404);
+    });
+
+    it('returns 400 if invalid id', async () => {
+        const token = await loginAndGetAccessToken();
+        await createRecipe(token);
+        const res = await request(app)
+            .delete(`/api/recipes/abcd`)
+            .set('Authorization', `Bearer ${token}`);
+
+        expect(res.status).toBe(400);
     });
 });
