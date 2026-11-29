@@ -277,7 +277,7 @@ describe('GET /api/recipes', () => {
     });
 });
 
-describe('DELETE /api/recipes', () => {
+describe('DELETE /api/recipes/:id', () => {
     it('returns 204 when recipe is deleted', async () => {
         const token = await loginAndGetAccessToken();
         const createdRecipe = await createRecipe(token);
@@ -309,6 +309,7 @@ describe('DELETE /api/recipes', () => {
         const res = await deleteRecipe(token2, createdRecipe.body.id);
 
         expect(res.status).toBe(403);
+        expect((await getRecipe(createdRecipe.body.id)).status).toBe(200);
     });
 
     it('returns 401 if no token is provided', async () => {
@@ -322,9 +323,7 @@ describe('DELETE /api/recipes', () => {
     it('returns 404 if missing id', async () => {
         const token = await loginAndGetAccessToken();
         await createRecipe(token);
-        const res = await request(app)
-            .delete(`/api/recipes/`)
-            .set('Authorization', `Bearer ${token}`);
+        const res = await deleteRecipe(token, 99999);
 
         expect(res.status).toBe(404);
     });
