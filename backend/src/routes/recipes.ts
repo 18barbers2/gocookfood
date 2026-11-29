@@ -5,20 +5,22 @@ import { z } from 'zod';
 
 const router = Router();
 
-const createRecipeSchema = z.object({
+const ingredientSchema = z.object({
+    name: z.string().trim().min(1),
+    quantity: z.string().trim().nullish(),
+    unit: z.string().trim().nullish(),
+});
+
+const recipeFields = z.object({
     title: z.string().trim().min(3).max(200),
-    description: z.string().trim().min(1).max(500).optional(),
-    imageUrl: z.url().trim().optional(),
-    steps: z.array(z.string().trim().min(1).max(200)).max(50).default([]),
-    ingredients: z
-        .array(
-            z.object({
-                name: z.string().trim().min(1),
-                quantity: z.string().trim().nullish(),
-                unit: z.string().trim().nullish(),
-            })
-        )
-        .min(1),
+    description: z.string().trim().max(500).nullish(),
+    imageUrl: z.url().nullish(),
+    steps: z.array(z.string().trim().min(1).max(200)).max(50),
+    ingredients: z.array(ingredientSchema).min(1),
+});
+
+const createRecipeSchema = recipeFields.extend({
+    steps: recipeFields.shape.steps.default([]),
 });
 
 router.post('/', requireAuth, async (req, res) => {
@@ -154,6 +156,37 @@ router.delete('/:id', requireAuth, async (req, res) => {
         }
 
         await prisma.recipe.delete({ where: { id: recipe.id } });
+
+        return res.sendStatus(204);
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ error: 'Something went wrong' });
+    }
+});
+
+router.patch('/:id', requireAuth, async (req, res) => {
+    const parsed = idSchema.safeParse(req.params.id);
+
+    if (!parsed.success) {
+        return res.status(400).json({ error: 'Invalid recipe id', details: parsed.error.issues });
+    }
+
+    if (!req.user) {
+        return res.status(401).json({ error: 'Unauthorized' });
+    }
+
+    try {
+        const recipe = await prisma.recipe.findUnique({ where: { id: parsed.data } });
+
+        if (!recipe) {
+            return res.status(404).json({ error: 'Recipe not found' });
+        }
+
+        if (recipe.authorId !== req.user.id) {
+            return res.status(403).json({ error: 'You can only update your own recipes' });
+        }
+
+        await await prisma.recipe.delete({ where: { id: recipe.id } });
 
         return res.sendStatus(204);
     } catch (error) {
