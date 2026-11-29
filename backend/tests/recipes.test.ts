@@ -261,7 +261,7 @@ describe('GET /api/recipes', () => {
         expect(res.status).toBe(200);
         expect(res.body.length).toBe(20);
 
-        const res2 = await request(app).get('/api/recipes/?page=2');
+        const res2 = await request(app).get('/api/recipes?page=2');
 
         expect(res2.status).toBe(200);
         expect(res2.body.length).toBe(1);
@@ -272,8 +272,8 @@ describe('GET /api/recipes', () => {
 
         await createRecipe(token);
 
-        const res = await request(app).get('/api/recipes/?page=abc');
-        const res2 = await request(app).get('/api/recipes/?page=0');
+        const res = await request(app).get('/api/recipes?page=abc');
+        const res2 = await request(app).get('/api/recipes?page=0');
 
         expect(res.status).toBe(400);
         expect(res2.status).toBe(400);
