@@ -318,4 +318,12 @@ describe('DELETE /api/recipes', () => {
 
         expect(res.status).toBe(401);
     });
+
+    it('returns 404 if missing id', async () => {
+        const token = await loginAndGetAccessToken();
+        await createRecipe(token);
+        const res = await request(app).delete(`/api/recipes/`);
+
+        expect(res.status).toBe(404);
+    });
 });
