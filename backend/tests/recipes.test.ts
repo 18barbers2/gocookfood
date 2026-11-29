@@ -320,7 +320,7 @@ describe('DELETE /api/recipes/:id', () => {
         expect(res.status).toBe(401);
     });
 
-    it('returns 404 if missing id', async () => {
+    it("returns 404 when the recipe doesn't exist", async () => {
         const token = await loginAndGetAccessToken();
         await createRecipe(token);
         const res = await deleteRecipe(token, 99999);
