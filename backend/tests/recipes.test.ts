@@ -310,4 +310,12 @@ describe('DELETE /api/recipes', () => {
 
         expect(res.status).toBe(403);
     });
+
+    it('returns 401 if no token is provided', async () => {
+        const token = await loginAndGetAccessToken();
+        const createdRecipe = await createRecipe(token);
+        const res = await request(app).delete(`/api/recipes/${createdRecipe.body.id}`);
+
+        expect(res.status).toBe(401);
+    });
 });
