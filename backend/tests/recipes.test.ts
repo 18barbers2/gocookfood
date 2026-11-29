@@ -8,6 +8,7 @@ import {
     getRecipe,
     getRecipes,
     loginAsOtherUser,
+    deleteRecipe,
 } from './helpers.js';
 import request from 'supertest';
 import { app } from '../src/app.js';
@@ -273,5 +274,18 @@ describe('GET /api/recipes', () => {
 
         expect(res.status).toBe(400);
         expect(res2.status).toBe(400);
+    });
+});
+
+describe('DELETE /api/recipes', () => {
+    it('returns 204 when recipe is deleted', async () => {
+        const token = await loginAndGetAccessToken();
+        const createdRecipe = await createRecipe(token);
+        const res = await deleteRecipe(token, createdRecipe.body.id);
+
+        expect(res.status).toBe(204);
+        expect(
+            await prisma.recipe.findUnique({ where: { id: createdRecipe.body.id } })
+        ).toBeNullable();
     });
 });
