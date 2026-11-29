@@ -83,6 +83,6 @@ export function getRecipe(id: number) {
     return request(app).get(`/api/recipes/${id}`);
 }
 
-export function getRecipes() {
-    return request(app).get('/api/recipes/');
+export function getRecipes(page?: number) {
+    return request(app).get('/api/recipes/').query({ page });
 }
