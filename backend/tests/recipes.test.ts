@@ -236,7 +236,7 @@ describe('GET /api/recipes', () => {
         expect(res.body[0].author).not.toHaveProperty('passwordHash');
     });
 
-    it('allows different users to create recipes', async () => {
+    it('returns recipes from all users', async () => {
         const token = await loginAndGetAccessToken();
         const token2 = await loginAsOtherUser();
 
@@ -267,7 +267,7 @@ describe('GET /api/recipes', () => {
         expect(res2.body.length).toBe(1);
     });
 
-    it('invalid page number returns 400', async () => {
+    it('returns 400 for an invalid page number', async () => {
         const res = await request(app).get('/api/recipes?page=abc');
         const res2 = await request(app).get('/api/recipes?page=0');
 
