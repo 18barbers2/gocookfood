@@ -232,6 +232,7 @@ describe('GET /api/recipes', () => {
         const token = await loginAndGetAccessToken();
         await createRecipe(token);
         const res = await getRecipes();
+        expect(res.status).toBe(200);
         expect(res.body[0].author).not.toHaveProperty('passwordHash');
     });
 
