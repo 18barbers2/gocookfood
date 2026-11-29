@@ -221,7 +221,7 @@ router.patch('/:id', requireAuth, async (req, res) => {
             },
         });
 
-        return res.sendStatus(204);
+        return res.status(200).json(updated);
     } catch (error) {
         console.error(error);
         return res.status(500).json({ error: 'Something went wrong' });
