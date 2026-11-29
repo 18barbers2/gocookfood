@@ -263,6 +263,7 @@ describe('GET /api/recipes', () => {
 
         const res2 = await request(app).get('/api/recipes/?page=2');
 
+        expect(res2.status).toBe(200);
         expect(res2.body.length).toBe(1);
     });
 
