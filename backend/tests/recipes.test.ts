@@ -284,8 +284,6 @@ describe('DELETE /api/recipes', () => {
         const res = await deleteRecipe(token, createdRecipe.body.id);
 
         expect(res.status).toBe(204);
-        expect(
-            await prisma.recipe.findUnique({ where: { id: createdRecipe.body.id } })
-        ).toBeNullable();
+        expect((await getRecipe(createdRecipe.body.id)).status).toBe(404);
     });
 });
