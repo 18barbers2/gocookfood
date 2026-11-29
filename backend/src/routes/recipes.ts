@@ -132,4 +132,34 @@ router.get('/', async (req, res) => {
     }
 });
 
+router.delete('/:id', requireAuth, async (req, res) => {
+    const parsed = idSchema.safeParse(req.params.id);
+
+    if (!parsed.success) {
+        return res.status(400).json({ error: 'Invalid recipe id', details: parsed.error.issues });
+    }
+
+    if (!req.user) {
+        return res.status(401).json({ error: 'Unauthorized' });
+    }
+    try {
+        const recipe = await prisma.recipe.findUnique({ where: { id: parsed.data } });
+
+        if (!recipe) {
+            return res.status(404).json({ error: 'Recipe not found' });
+        }
+
+        if (recipe.authorId !== req.user.id) {
+            return res.status(403).json({ error: 'You can only delete your own recipes' });
+        }
+
+        await prisma.recipe.delete({ where: { id: recipe.id } });
+
+        return res.sendStatus(204);
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ error: 'Something went wrong' });
+    }
+});
+
 export default router;
