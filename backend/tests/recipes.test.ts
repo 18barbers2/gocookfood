@@ -286,4 +286,17 @@ describe('DELETE /api/recipes', () => {
         expect(res.status).toBe(204);
         expect((await getRecipe(createdRecipe.body.id)).status).toBe(404);
     });
+
+    it('ingredients are deleted with recipe', async () => {
+        const token = await loginAndGetAccessToken();
+        const createdRecipe = await createRecipe(token);
+
+        expect(await prisma.ingredient.count()).not.toBe(0);
+
+        const res = await deleteRecipe(token, createdRecipe.body.id);
+
+        expect(res.status).toBe(204);
+        expect((await getRecipe(createdRecipe.body.id)).status).toBe(404);
+        expect(await prisma.ingredient.count()).toBe(0);
+    });
 });
