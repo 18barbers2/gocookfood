@@ -86,3 +86,7 @@ export function getRecipe(id: number) {
 export function getRecipes(page?: number) {
     return request(app).get('/api/recipes/').query({ page });
 }
+
+export function deleteRecipe(token: string, id: number) {
+    return request(app).delete(`/api/recipes/${id}`).set('Authorization', `Bearer ${token}`);
+}
