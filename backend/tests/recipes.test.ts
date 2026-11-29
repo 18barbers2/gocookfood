@@ -268,10 +268,6 @@ describe('GET /api/recipes', () => {
     });
 
     it('invalid page number returns 400', async () => {
-        const token = await loginAndGetAccessToken();
-
-        await createRecipe(token);
-
         const res = await request(app).get('/api/recipes?page=abc');
         const res2 = await request(app).get('/api/recipes?page=0');
 
