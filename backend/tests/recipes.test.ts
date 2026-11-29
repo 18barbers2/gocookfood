@@ -224,9 +224,8 @@ describe('GET /api/recipes', () => {
         const res = await getRecipes();
         expect(res.status).toBe(200);
         expect(res.body).toHaveLength(2);
-        expect(Date.parse(res.body[0].createdAt)).toBeGreaterThan(
-            Date.parse(res.body[1].createdAt)
-        );
+        expect(res.body[0].title).toBe('Newest Recipe');
+        expect(res.body[1].title).toBe('Oldest Recipe');
     });
 
     it("doesn't leak the password hash", async () => {
