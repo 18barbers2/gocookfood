@@ -119,7 +119,7 @@ router.get('/', async (req, res) => {
 
     try {
         const recipes = await prisma.recipe.findMany({
-            orderBy: { createdAt: 'desc' },
+            orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
             include: { author: { select: { id: true, username: true } } },
             take: PAGE_SIZE,
             skip: (page.data - 1) * PAGE_SIZE,
