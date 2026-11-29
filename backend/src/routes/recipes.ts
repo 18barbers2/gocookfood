@@ -23,6 +23,10 @@ const createRecipeSchema = recipeFields.extend({
     steps: recipeFields.shape.steps.default([]),
 });
 
+const updateRecipeSchema = recipeFields.partial().refine((data) => Object.keys(data).length > 0, {
+    message: 'Provide at least one field to update',
+});
+
 router.post('/', requireAuth, async (req, res) => {
     if (!req.user) {
         return res.status(401).json({ error: 'Unauthorized' });
@@ -166,6 +170,7 @@ router.delete('/:id', requireAuth, async (req, res) => {
 
 router.patch('/:id', requireAuth, async (req, res) => {
     const parsed = idSchema.safeParse(req.params.id);
+    const recipeUpdate = updateRecipeSchema.safeParse(req.body);
 
     if (!parsed.success) {
         return res.status(400).json({ error: 'Invalid recipe id', details: parsed.error.issues });
@@ -173,6 +178,12 @@ router.patch('/:id', requireAuth, async (req, res) => {
 
     if (!req.user) {
         return res.status(401).json({ error: 'Unauthorized' });
+    }
+
+    if (!recipeUpdate.success) {
+        return res
+            .status(400)
+            .json({ error: 'Updated data not valid', details: recipeUpdate.error.issues });
     }
 
     try {
@@ -186,7 +197,29 @@ router.patch('/:id', requireAuth, async (req, res) => {
             return res.status(403).json({ error: 'You can only update your own recipes' });
         }
 
-        await await prisma.recipe.delete({ where: { id: recipe.id } });
+        const { ingredients, ...fields } = recipeUpdate.data;
+
+        const updated = await prisma.recipe.update({
+            where: { id: recipe.id },
+            data: {
+                ...fields,
+                ...(ingredients && {
+                    ingredients: {
+                        deleteMany: {},
+                        create: ingredients.map((ing, i) => ({
+                            name: ing.name,
+                            quantity: ing.quantity ?? null,
+                            unit: ing.unit ?? null,
+                            ingredientOrder: i,
+                        })),
+                    },
+                }),
+            },
+            include: {
+                author: { select: { id: true, username: true } },
+                ingredients: { orderBy: { ingredientOrder: 'asc' } },
+            },
+        });
 
         return res.sendStatus(204);
     } catch (error) {
