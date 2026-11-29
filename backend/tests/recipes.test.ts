@@ -267,4 +267,21 @@ describe('GET /api/recipes', () => {
 
         expect(res2.body.length).toBe(1);
     });
+
+    it('invalid page number returns 400', async () => {
+        const token = await loginAndGetAccessToken();
+
+        await createRecipe(token);
+
+        const res = await request(app)
+            .get('/api/recipes/?page=abc')
+            .set('Authorization', `Bearer ${token}`);
+
+        const res2 = await request(app)
+            .get('/api/recipes/?page=0')
+            .set('Authorization', `Bearer ${token}`);
+
+        expect(res.status).toBe(400);
+        expect(res2.status).toBe(400);
+    });
 });
