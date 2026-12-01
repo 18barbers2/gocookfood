@@ -373,4 +373,20 @@ describe('PATCH /api/recipes/:id', () => {
 
         expect(res.body.title).toBe('Last Updated Recipe Name');
     });
+
+    it('updating just the title leaves ingredients untouched', async () => {
+        const token = await loginAndGetAccessToken();
+        const createdRecipe = await createRecipe(token);
+
+        const originalIngredients = (await getRecipe(createdRecipe.body.id)).body.ingredients;
+
+        await request(app)
+            .patch(`/api/recipes/${createdRecipe.body.id}`)
+            .send({ title: `Last Updated Recipe Name` })
+            .set('Authorization', `Bearer ${token}`);
+
+        const sameIngredients = (await getRecipe(createdRecipe.body.id)).body.ingredients;
+
+        expect(originalIngredients).toStrictEqual(sameIngredients);
+    });
 });
