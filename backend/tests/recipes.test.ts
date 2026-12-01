@@ -369,8 +369,8 @@ describe('PATCH /api/recipes/:id', () => {
             .send({ title: `Last Updated Recipe Name` })
             .set('Authorization', `Bearer ${token}`);
 
-        const res = await getRecipes();
+        const res = await getRecipe(createdRecipe.body.id);
 
-        expect(res.body[0].title).toBe('Last Updated Recipe Name');
+        expect(res.body.title).toBe('Last Updated Recipe Name');
     });
 });
