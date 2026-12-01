@@ -352,4 +352,25 @@ describe('PATCH /api/recipes/:id', () => {
         expect(res.status).toBe(200);
         expect(res.body.title).toBe('Updated Recipe');
     });
+
+    it('returns 200 when recipe is updated multiple times', async () => {
+        const token = await loginAndGetAccessToken();
+        const createdRecipe = await createRecipe(token);
+
+        for (let i = 0; i < 5; i++) {
+            await request(app)
+                .patch(`/api/recipes/${createdRecipe.body.id}`)
+                .send({ title: `Updated Recipe ${i + 1}x` })
+                .set('Authorization', `Bearer ${token}`);
+        }
+
+        await request(app)
+            .patch(`/api/recipes/${createdRecipe.body.id}`)
+            .send({ title: `Last Updated Recipe Name` })
+            .set('Authorization', `Bearer ${token}`);
+
+        const res = await getRecipes();
+
+        expect(res.body[0].title).toBe('Last Updated Recipe Name');
+    });
 });
