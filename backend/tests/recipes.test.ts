@@ -389,4 +389,15 @@ describe('PATCH /api/recipes/:id', () => {
         expect(res.body.ingredients[0]?.name).toStrictEqual(ingredients[0]?.name);
         expect(res.body.ingredients[1]?.name).toStrictEqual(ingredients[1]?.name);
     });
+
+    it('clears description when provided undefined', async () => {
+        const token = await loginAndGetAccessToken();
+        const createdRecipe = await createRecipe(token);
+        const res = await patchRecipe(token, createdRecipe.body.id, {
+            description: null,
+        });
+
+        expect(res.status).toBe(200);
+        expect((await getRecipe(createdRecipe.body.id)).body.description).toBeNull();
+    });
 });
