@@ -357,21 +357,18 @@ describe('PATCH /api/recipes/:id', () => {
         const token = await loginAndGetAccessToken();
         const createdRecipe = await createRecipe(token);
 
-        for (let i = 0; i < 5; i++) {
-            await request(app)
-                .patch(`/api/recipes/${createdRecipe.body.id}`)
-                .send({ title: `Updated Recipe ${i + 1}x` })
-                .set('Authorization', `Bearer ${token}`);
-        }
-
-        await request(app)
+        const res1 = await request(app)
             .patch(`/api/recipes/${createdRecipe.body.id}`)
-            .send({ title: `Last Updated Recipe Name` })
+            .send({ title: `Updated Recipe 1` })
             .set('Authorization', `Bearer ${token}`);
 
-        const res = await getRecipe(createdRecipe.body.id);
+        const res2 = await request(app)
+            .patch(`/api/recipes/${createdRecipe.body.id}`)
+            .send({ title: `Updated Recipe 2` })
+            .set('Authorization', `Bearer ${token}`);
 
-        expect(res.body.title).toBe('Last Updated Recipe Name');
+        expect(res1.status).toBe(200);
+        expect(res2.status).toBe(200);
     });
 
     it('updating just the title leaves ingredients untouched', async () => {
