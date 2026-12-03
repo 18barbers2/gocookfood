@@ -374,4 +374,19 @@ describe('PATCH /api/recipes/:id', () => {
         expect(before.steps).toStrictEqual(after.steps);
         expect(before.description).toStrictEqual(after.description);
     });
+
+    it('updates ingredients when they are provided', async () => {
+        const ingredients = [{ name: 'himalayan salt' }, { name: 'brazilian pepper' }];
+        const token = await loginAndGetAccessToken();
+        const createdRecipe = await createRecipe(token);
+        const res = await patchRecipe(token, createdRecipe.body.id, {
+            title: 'New Title ',
+            ingredients,
+        });
+
+        expect(res.status).toBe(200);
+        expect(res.body.ingredients).not.toBeNull();
+        expect(res.body.ingredients[0]?.name).toStrictEqual(ingredients[0]?.name);
+        expect(res.body.ingredients[1]?.name).toStrictEqual(ingredients[1]?.name);
+    });
 });
