@@ -378,15 +378,17 @@ describe('PATCH /api/recipes/:id', () => {
         const token = await loginAndGetAccessToken();
         const createdRecipe = await createRecipe(token);
 
-        const originalIngredients = (await getRecipe(createdRecipe.body.id)).body.ingredients;
+        const before = (await getRecipe(createdRecipe.body.id)).body;
 
         await request(app)
             .patch(`/api/recipes/${createdRecipe.body.id}`)
             .send({ title: `Last Updated Recipe Name` })
             .set('Authorization', `Bearer ${token}`);
 
-        const sameIngredients = (await getRecipe(createdRecipe.body.id)).body.ingredients;
+        const after = (await getRecipe(createdRecipe.body.id)).body;
 
-        expect(originalIngredients).toStrictEqual(sameIngredients);
+        expect(before.ingredients).toStrictEqual(after.ingredients);
+        expect(before.steps).toStrictEqual(after.steps);
+        expect(before.description).toStrictEqual(after.description);
     });
 });
