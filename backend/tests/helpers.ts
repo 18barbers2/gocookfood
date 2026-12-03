@@ -90,3 +90,10 @@ export function getRecipes(page?: number) {
 export function deleteRecipe(token: string, id: number) {
     return request(app).delete(`/api/recipes/${id}`).set('Authorization', `Bearer ${token}`);
 }
+
+export function patchRecipe(token: string, id: number, body: object) {
+    return request(app)
+        .patch(`/api/recipes/${id}`)
+        .send(body)
+        .set('Authorization', `Bearer ${token}`);
+}
