@@ -400,4 +400,18 @@ describe('PATCH /api/recipes/:id', () => {
         expect(res.status).toBe(200);
         expect((await getRecipe(createdRecipe.body.id)).body.description).toBeNull();
     });
+
+    it('returns 403 and recipe is not updated by unauthorized user', async () => {
+        const newTitle = 'This recipe sucks! Im not the owner of this recipe';
+        const token = await loginAndGetAccessToken();
+        const token2 = await loginAsOtherUser();
+        const createdRecipe = await createRecipe(token);
+
+        const res = await patchRecipe(token2, createdRecipe.body.id, {
+            title: newTitle,
+        });
+
+        expect(res.status).toBe(403);
+        expect((await getRecipe(createdRecipe.body.id)).body.title).toBe(createdRecipe.body.title);
+    });
 });
