@@ -414,4 +414,16 @@ describe('PATCH /api/recipes/:id', () => {
         expect(res.status).toBe(403);
         expect((await getRecipe(createdRecipe.body.id)).body.title).toBe(createdRecipe.body.title);
     });
+
+    it('returns 401 when token is missing', async () => {
+        const token = await loginAndGetAccessToken();
+        const createdRecipe = await createRecipe(token);
+
+        const res = await request(app)
+            .patch(`/api/recipes/${createdRecipe.body.id}`)
+            .send({ title: 'New Title' });
+
+        expect(res.status).toBe(401);
+        expect((await getRecipe(createdRecipe.body.id)).body.title).toBe(createdRecipe.body.title);
+    });
 });
