@@ -426,4 +426,13 @@ describe('PATCH /api/recipes/:id', () => {
         expect(res.status).toBe(401);
         expect((await getRecipe(createdRecipe.body.id)).body.title).toBe(createdRecipe.body.title);
     });
+
+    it('returns 404 when recipe is missing', async () => {
+        const token = await loginAndGetAccessToken();
+        await createRecipe(token);
+
+        const res = await patchRecipe(token, 99999, { title: 'new title yaya' });
+
+        expect(res.status).toBe(404);
+    });
 });
