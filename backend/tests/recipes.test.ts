@@ -9,6 +9,7 @@ import {
     getRecipes,
     loginAsOtherUser,
     deleteRecipe,
+    patchRecipe,
 } from './helpers.js';
 import request from 'supertest';
 import { app } from '../src/app.js';
@@ -344,10 +345,7 @@ describe('PATCH /api/recipes/:id', () => {
         const token = await loginAndGetAccessToken();
         const createdRecipe = await createRecipe(token);
 
-        const res = await request(app)
-            .patch(`/api/recipes/${createdRecipe.body.id}`)
-            .send({ title: 'Updated Recipe' })
-            .set('Authorization', `Bearer ${token}`);
+        const res = await patchRecipe(token, createdRecipe.body.id, { title: `Updated Recipe` });
 
         expect(res.status).toBe(200);
         expect(res.body.title).toBe('Updated Recipe');
@@ -357,15 +355,8 @@ describe('PATCH /api/recipes/:id', () => {
         const token = await loginAndGetAccessToken();
         const createdRecipe = await createRecipe(token);
 
-        const res1 = await request(app)
-            .patch(`/api/recipes/${createdRecipe.body.id}`)
-            .send({ title: `Updated Recipe 1` })
-            .set('Authorization', `Bearer ${token}`);
-
-        const res2 = await request(app)
-            .patch(`/api/recipes/${createdRecipe.body.id}`)
-            .send({ title: `Updated Recipe 2` })
-            .set('Authorization', `Bearer ${token}`);
+        const res1 = await patchRecipe(token, createdRecipe.body.id, { title: `Updated Recipe 1` });
+        const res2 = await patchRecipe(token, createdRecipe.body.id, { title: `Updated Recipe 2` });
 
         expect(res1.status).toBe(200);
         expect(res2.status).toBe(200);
@@ -376,12 +367,7 @@ describe('PATCH /api/recipes/:id', () => {
         const createdRecipe = await createRecipe(token);
 
         const before = (await getRecipe(createdRecipe.body.id)).body;
-
-        await request(app)
-            .patch(`/api/recipes/${createdRecipe.body.id}`)
-            .send({ title: `Last Updated Recipe Name` })
-            .set('Authorization', `Bearer ${token}`);
-
+        await patchRecipe(token, createdRecipe.body.id, { title: `Last Updated Recipe Name` });
         const after = (await getRecipe(createdRecipe.body.id)).body;
 
         expect(before.ingredients).toStrictEqual(after.ingredients);
