@@ -435,4 +435,16 @@ describe('PATCH /api/recipes/:id', () => {
 
         expect(res.status).toBe(404);
     });
+
+    it('returns 400 when recipe id is text', async () => {
+        const token = await loginAndGetAccessToken();
+        await createRecipe(token);
+
+        const res = await request(app)
+            .patch(`/api/recipes/abc`)
+            .send({ title: 'New Title' })
+            .set('Authorization', `Bearer ${token}`);
+
+        expect(res.status).toBe(400);
+    });
 });
