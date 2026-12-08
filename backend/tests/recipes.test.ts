@@ -362,7 +362,7 @@ describe('PATCH /api/recipes/:id', () => {
         expect(res2.status).toBe(200);
     });
 
-    it('updating just the title leaves ingredients untouched', async () => {
+    it('leaves other fields untouched when only the title changes', async () => {
         const token = await loginAndGetAccessToken();
         const createdRecipe = await createRecipe(token);
 
@@ -390,7 +390,7 @@ describe('PATCH /api/recipes/:id', () => {
         expect(res.body.ingredients[1]?.name).toStrictEqual(ingredients[1]?.name);
     });
 
-    it('clears description when provided undefined', async () => {
+    it('clears description when set to null', async () => {
         const token = await loginAndGetAccessToken();
         const createdRecipe = await createRecipe(token);
         const res = await patchRecipe(token, createdRecipe.body.id, {
