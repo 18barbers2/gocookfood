@@ -456,4 +456,13 @@ describe('PATCH /api/recipes/:id', () => {
 
         expect(res.status).toBe(400);
     });
+
+    it('returns 400 when the body is empty', async () => {
+        const token = await loginAndGetAccessToken();
+        const createdRecipe = await createRecipe(token);
+
+        const res = await patchRecipe(token, createdRecipe.body.id, {});
+
+        expect(res.status).toBe(400);
+    });
 });
