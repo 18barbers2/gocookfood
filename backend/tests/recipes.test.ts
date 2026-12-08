@@ -450,12 +450,9 @@ describe('PATCH /api/recipes/:id', () => {
 
     it('returns 400 when title update is too short', async () => {
         const token = await loginAndGetAccessToken();
-        await createRecipe(token);
+        const createdRecipe = await createRecipe(token);
 
-        const res = await request(app)
-            .patch(`/api/recipes/abc`)
-            .send({ title: 'abc' })
-            .set('Authorization', `Bearer ${token}`);
+        const res = await patchRecipe(token, createdRecipe.body.id, { title: 'eg' });
 
         expect(res.status).toBe(400);
     });
