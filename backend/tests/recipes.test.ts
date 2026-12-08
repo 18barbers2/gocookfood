@@ -385,7 +385,7 @@ describe('PATCH /api/recipes/:id', () => {
         });
 
         expect(res.status).toBe(200);
-        expect(res.body.ingredients).not.toBeNull();
+        expect(res.body.ingredients).toHaveLength(2);
         expect(res.body.ingredients[0]?.name).toStrictEqual(ingredients[0]?.name);
         expect(res.body.ingredients[1]?.name).toStrictEqual(ingredients[1]?.name);
     });
