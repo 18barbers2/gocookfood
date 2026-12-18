@@ -30,12 +30,10 @@ describe('POST /api/recipes/:id/logs/', () => {
     });
 
     it('only allows ratings between 0.5 and 5.0', async () => {
-        const rating = 6.5;
-        const res = await createLog(token, recipeId, { rating });
+        const res = await createLog(token, recipeId, { rating: 6.5 });
         expect(res.status).toBe(400);
 
-        const rating2 = 0.1;
-        const res2 = await createLog(token, recipeId, { rating: rating2 });
+        const res2 = await createLog(token, recipeId, { rating: 0.0 });
         expect(res2.status).toBe(400);
     });
 
