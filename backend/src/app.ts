@@ -10,7 +10,7 @@ app.use(express.json());
 app.use(cookieParser());
 app.use('/api/auth', authLimiter, authRouter);
 app.use('/api/recipes', authLimiter, recipeRouter);
-app.use('/api/recipes/id:/logs', cookLogsRouter);
+app.use('/api/recipes/:id/logs', cookLogsRouter);
 
 // Health check route, confirms server is running
 app.get('/health', (_req, res) => {
