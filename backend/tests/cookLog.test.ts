@@ -22,4 +22,20 @@ describe('POST /api/recipes/:id/logs/', () => {
         const createdLog = await prisma.cookLog.findFirst({ where: { id: res.body.id } });
         expect(createdLog?.rating).toBe(rating);
     });
+
+    it('only allows ratings with multiples of 0.5', async () => {
+        const rating = 3.2;
+        const res = await createLog(token, recipeId, { rating });
+        expect(res.status).toBe(400);
+    });
+
+    it('only allows ratings between 0.5 and 5.0', async () => {
+        const rating = 6.5;
+        const res = await createLog(token, recipeId, { rating });
+        expect(res.status).toBe(400);
+
+        const rating2 = 0.1;
+        const res2 = await createLog(token, recipeId, { rating: rating2 });
+        expect(res2.status).toBe(400);
+    });
 });
