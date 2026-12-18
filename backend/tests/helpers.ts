@@ -39,6 +39,11 @@ export const validRecipe = {
     ],
 };
 
+export const validCookLog = {
+    rating: 4.5,
+    notes: 'It was yummy',
+};
+
 // Registers validUser, with any fields replaced by `overrides`.
 export function register(overrides: UserOverrides = {}) {
     return request(app)
@@ -101,6 +106,6 @@ export function patchRecipe(token: string, id: number, body: object) {
 export function createLog(token: string, recipeId: number, overrides = {}) {
     return request(app)
         .post(`/api/recipes/${recipeId}/logs/`)
-        .send({ rating: 5.0, notes: 'It was yummy' })
+        .send({ ...validCookLog, ...overrides })
         .set('Authorization', `Bearer ${token}`);
 }
