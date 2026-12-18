@@ -48,4 +48,10 @@ describe('POST /api/recipes/:id/logs/', () => {
         const res = await createLog(token, recipeId, { notes: undefined });
         expect(res.status).toBe(201);
     });
+
+    it('returns 400 when notes is too long', async () => {
+        const longNote = 'test'.repeat(500);
+        const res = await createLog(token, recipeId, { notes: longNote });
+        expect(res.status).toBe(400);
+    });
 });
