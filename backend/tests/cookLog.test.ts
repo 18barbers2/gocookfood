@@ -15,8 +15,11 @@ describe('POST /api/recipes/:id/logs/', () => {
     });
 
     it('creates a cook log and returns 201', async () => {
-        const res = await createLog(token, recipeId);
-
+        const rating = 3.5;
+        const res = await createLog(token, recipeId, { rating });
         expect(res.status).toBe(201);
+
+        const createdLog = await prisma.cookLog.findFirst({ where: { id: res.body.id } });
+        expect(createdLog?.rating).toBe(rating);
     });
 });
