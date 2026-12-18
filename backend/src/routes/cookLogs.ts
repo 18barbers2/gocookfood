@@ -59,8 +59,4 @@ router.post('/', requireAuth, async (req, res) => {
     }
 });
 
-router.get('/:id/logs', async (req, res) => {
-    return res.status(200);
-});
-
 export default router;
