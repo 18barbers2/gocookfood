@@ -54,7 +54,7 @@ model Ingredient {
 
 model CookLog {
   id        Int      @id @default(autoincrement())
-  rating    Int?
+  rating    Float?
   notes     String?
   photoUrl  String?
   cookedAt  DateTime @default(now())
@@ -77,5 +77,4 @@ model RefreshToken {
   createdAt DateTime @default(now())
 
   @@index([userId])
-
 }
