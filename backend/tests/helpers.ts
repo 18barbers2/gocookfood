@@ -97,3 +97,10 @@ export function patchRecipe(token: string, id: number, body: object) {
         .send(body)
         .set('Authorization', `Bearer ${token}`);
 }
+
+export function createLog(token: string, recipeId: number, overrides = {}) {
+    return request(app)
+        .post(`/api/recipes/${recipeId}/logs/`)
+        .send({ rating: 5.0, notes: 'It was yummy' })
+        .set('Authorization', `Bearer ${token}`);
+}
