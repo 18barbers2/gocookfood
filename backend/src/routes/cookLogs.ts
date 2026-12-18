@@ -6,7 +6,7 @@ import { z } from 'zod';
 const router = Router({ mergeParams: true });
 
 const cookLogSchema = z.object({
-    rating: z.number().min(1).max(5),
+    rating: z.number().min(0.5).max(5).multipleOf(0.5).nullish(),
     notes: z.string().trim().min(1).max(500).nullish(),
     photoUrl: z.url().nullish(),
 });
