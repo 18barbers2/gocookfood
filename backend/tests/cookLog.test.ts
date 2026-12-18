@@ -38,4 +38,9 @@ describe('POST /api/recipes/:id/logs/', () => {
         const res2 = await createLog(token, recipeId, { rating: rating2 });
         expect(res2.status).toBe(400);
     });
+
+    it('returns 201 when rating is undefined', async () => {
+        const res = await createLog(token, recipeId, { rating: undefined });
+        expect(res.status).toBe(201);
+    });
 });
