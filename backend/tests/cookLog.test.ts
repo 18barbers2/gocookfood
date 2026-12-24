@@ -57,4 +57,12 @@ describe('POST /api/recipes/:id/logs/', () => {
         const res = await request(app).post(`/api/recipes/${recipeId}/logs/`).send(validCookLog);
         expect(res.status).toBe(401);
     });
+
+    it('ignores a userId in the req body', async () => {
+        const res = await request(app)
+            .post(`/api/recipes/${recipeId}/logs/`)
+            .send({ ...validCookLog, userId: 99999 })
+            .set('Authorization', `Bearer ${token}`);
+        expect(res.body.userId).not.toBe(99999);
+    });
 });
