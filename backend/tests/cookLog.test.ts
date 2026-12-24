@@ -73,4 +73,12 @@ describe('POST /api/recipes/:id/logs/', () => {
             .set('Authorization', `Bearer ${token}`);
         expect(res.status).toBe(400);
     });
+
+    it('returns 404 for an invalid recipeId', async () => {
+        const res = await request(app)
+            .post(`/api/recipes/${99999}/logs/`)
+            .send(validCookLog)
+            .set('Authorization', `Bearer ${token}`);
+        expect(res.status).toBe(404);
+    });
 });
