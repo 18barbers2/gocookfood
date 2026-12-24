@@ -65,4 +65,12 @@ describe('POST /api/recipes/:id/logs/', () => {
             .set('Authorization', `Bearer ${token}`);
         expect(res.body.userId).not.toBe(99999);
     });
+
+    it('returns 400 for a non-numeric id', async () => {
+        const res = await request(app)
+            .post(`/api/recipes/abc/logs/`)
+            .send(validCookLog)
+            .set('Authorization', `Bearer ${token}`);
+        expect(res.status).toBe(400);
+    });
 });
