@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import prisma from '../src/lib/prisma.js';
 import request from 'supertest';
 import { app } from '../src/app.js';
-import { createLog, createRecipe, loginAndGetAccessToken } from './helpers.js';
+import { createLog, createRecipe, loginAndGetAccessToken, validCookLog } from './helpers.js';
 
 describe('POST /api/recipes/:id/logs/', () => {
     let token: string;
@@ -51,5 +51,10 @@ describe('POST /api/recipes/:id/logs/', () => {
         const longNote = 'test'.repeat(500);
         const res = await createLog(token, recipeId, { notes: longNote });
         expect(res.status).toBe(400);
+    });
+
+    it('returns 401 with no token', async () => {
+        const res = await request(app).post(`/api/recipes/${recipeId}/logs/`).send(validCookLog);
+        expect(res.status).toBe(401);
     });
 });
